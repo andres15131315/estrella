@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Constelación de Karina ✨</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0a0a1a 0%, #000010 100%);
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      text-align: center;
+    }
+
+    #mensaje {
+      position: absolute;
+      top: 80%;
+      width: 100%;
+      font-size: 1.5em;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #fff;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+
+    canvas {
+      display: block;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+
+    @keyframes aparecerTexto {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #nombre {
+      position: absolute;
+      top: 45%;
+      width: 100%;
+      font-size: 60px;
+      color: rgba(255,192,203,0.9);
+      text-shadow: 0 0 15px rgba(255,192,203,0.8);
+      font-weight: bold;
+      letter-spacing: 5px;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="constelacion"></canvas>
+  <div id="nombre">KARINA</div>
+  <div id="mensaje">Eres mi estrella favorita 🌟</div>
+
+  <audio autoplay loop>
+    <source src="https://cdn.pixabay.com/audio/2023/02/28/audio_3e05bce9c1.mp3" type="audio/mp3">
+  </audio>
+
+  <script>
+    const canvas = document.getElementById('constelacion');
+    const ctx = canvas.getContext('2d');
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    const estrellas = [];
+    const num = 100;
+
+    for (let i = 0; i < num; i++) {
+      estrellas.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2,
+        dx: (Math.random() - 0.5) * 0.5,
+        dy: (Math.random() - 0.5) * 0.5
+      });
+    }
+
+    const mouse = { x: null, y: null };
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+    });
+
+    function animar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < num; i++) {
+        const e = estrellas[i];
+        e.x += e.dx;
+        e.y += e.dy;
+        if (e.x < 0 || e.x > canvas.width) e.dx *= -1;
+        if (e.y < 0 || e.y > canvas.height) e.dy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+
+        for (let j = i; j < num; j++) {
+          const e2 = estrellas[j];
+          const dist = Math.hypot(e.x - e2.x, e.y - e2.y);
+          if (dist < 100) {
+            ctx.beginPath();
+            ctx.moveTo(e.x, e.y);
+            ctx.lineTo(e2.x, e2.y);
+            ctx.strokeStyle = "rgba(255,255,255,0.1)";
+            ctx.stroke();
+          }
+        }
+
+        const distMouse = Math.hypot(e.x - mouse.x, e.y - mouse.y);
+        if (distMouse < 120) {
+          ctx.beginPath();
+          ctx.moveTo(e.x, e.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = "rgba(255,192,203,0.5)";
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    // Mostrar animación después de 8 segundos
+    setTimeout(() => {
+      canvas.style.opacity = "1";
+      document.getElementById("nombre").style.opacity = "1";
+      document.getElementById("mensaje").style.opacity = "1";
+      animar();
+    }, 8000);
+
+    window.addEventListener('resize', () => {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    });
+  </script>
+</body>
+</html>
